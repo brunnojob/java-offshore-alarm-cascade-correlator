@@ -73,7 +73,8 @@ public class Main {
             new Alarm(8.2, "PT-110.BAD-QUALITY", "-"),
             new Alarm(8.8, "PI-110.INVALID", "PT-110.BAD-QUALITY")
         );
-        boolean color = System.console() != null && System.getenv().getOrDefault("NO_COLOR", "").isEmpty();
+        boolean color = (System.console() != null || Boolean.getBoolean("alarmCascade.ansi")) &&
+                        System.getenv().getOrDefault("NO_COLOR", "").isEmpty();
         String reset = color ? "\033[0m" : "";
         System.out.printf("%sNorth Deck | Utilities alarm replay | SIMULATED%s%n",
             color ? "\033[1;36m" : "", reset);

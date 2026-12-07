@@ -18,7 +18,8 @@
         Expand-Archive -LiteralPath $zip -DestinationPath $temp
         $runArgs = $args
         if ($runArgs.Count -eq 0) { $runArgs = @('--demo') }
-        & (Join-Path $temp "runtime/bin/java.exe") -jar (Join-Path $temp "alarm-cascade.jar") @runArgs
+        $ansi = [string]($Host.UI.SupportsVirtualTerminal -and -not [Console]::IsOutputRedirected)
+        & (Join-Path $temp "runtime/bin/java.exe") "-DalarmCascade.ansi=$($ansi.ToLowerInvariant())" -jar (Join-Path $temp "alarm-cascade.jar") @runArgs
         if ($LASTEXITCODE -ne 0) { throw "Application exited with status $LASTEXITCODE." }
     }
     finally {

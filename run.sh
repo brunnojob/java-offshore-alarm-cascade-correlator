@@ -39,4 +39,6 @@ if [ "$#" -eq 0 ]; then
 elif [ "$#" -eq 1 ] && [ "$1" = --stdin ]; then
   set --
 fi
-"$tmp/runtime/bin/java" -jar "$tmp/alarm-cascade.jar" "$@"
+ansi=false
+if [ -t 1 ]; then ansi=true; fi
+"$tmp/runtime/bin/java" "-DalarmCascade.ansi=$ansi" -jar "$tmp/alarm-cascade.jar" "$@"
