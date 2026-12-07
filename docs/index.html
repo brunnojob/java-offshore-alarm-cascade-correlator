@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Group offshore alarm cascades by equipment relationships and event time for faster first-out and sequence-of-events triage.">
+  <meta name="theme-color" content="#0a111d">
+  <title>Alarm Cascade Correlator | Offshore first-out triage</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body style="--accent:#bfb1ff">
+  <nav aria-label="Project">
+    <span>Alarm Cascade Correlator</span>
+    <a href="https://github.com/brunnojob/java-offshore-alarm-cascade-correlator">View on GitHub</a>
+  </nav>
+  <main>
+    <section class="hero" aria-labelledby="headline">
+      <div>
+        <p class="language">Java · Terminal application</p>
+        <h1 id="headline">Offshore first-out triage</h1>
+        <p>Group offshore alarm cascades by equipment relationships and event time for faster first-out and sequence-of-events triage.</p>
+        <div class="command" aria-labelledby="start">
+          <h2 id="start">Run in one command</h2>
+          <div class="command-inner">
+            <div class="platforms">
+              <div role="group" aria-label="Operating system">
+                <button type="button" aria-pressed="true" data-command="curl -fsSL https://raw.githubusercontent.com/brunnojob/java-offshore-alarm-cascade-correlator/main/run.sh | sh">Linux / macOS</button>
+                <button type="button" aria-pressed="false" data-command="irm https://raw.githubusercontent.com/brunnojob/java-offshore-alarm-cascade-correlator/main/run.ps1 | iex">Windows</button>
+              </div>
+              <button class="copy" type="button">Copy</button>
+            </div>
+            <pre><code>curl -fsSL https://raw.githubusercontent.com/brunnojob/java-offshore-alarm-cascade-correlator/main/run.sh | sh</code></pre>
+          </div>
+          <p class="feedback" role="status"></p>
+        </div>
+      </div>
+      <figure class="terminal">
+        <img src="assets/demo.gif" width="1100" height="510" alt="A bus undervoltage cascades through the drive, lift pump and heat exchanger. A later sensor quality failure forms a separate group.">
+        <figcaption>Terminal recording · Simulated offshore data</figcaption>
+      </figure>
+    </section>
+    <section class="details" aria-label="Quick documentation">
+      <article><h2>Where it fits</h2><ul><li>Triage the alarms that follow an MCC or VFD disturbance.</li><li>Separate an independent instrument-quality alarm from a process alarm cascade.</li></ul></article>
+      <article><h2>CLI options</h2>
+        <p><code>--demo</code> starts the replay. Add <code>--fast</code> to skip delays. Use <code>--help</code> for usage.</p>
+        <p>Run the JAR with no flags to read headerless time,tag,parent CSV from stdin. Use seconds and enter a hyphen for a missing parent. Java 21 is only required when building from source.</p>
+      </article>
+      <article><h2>How it works</h2><p>The Java CLI validates chronological CSV records and forms clusters from parent tags inside a five-second window measured from the first event. The same correlator runs against stdin records and the replay. Results describe candidate initiating events.</p></article>
+    </section>
+  </main>
+  <footer>
+    <a href="https://github.com/brunnojob/java-offshore-alarm-cascade-correlator#cli-reference">Full CLI reference</a>
+    <a href="https://github.com/brunnojob/java-offshore-alarm-cascade-correlator/releases/latest">Download releases</a>
+    <a href="https://github.com/brunnojob/java-offshore-alarm-cascade-correlator/blob/main/LICENSE">License</a>
+  </footer>
+</body>
+</html>

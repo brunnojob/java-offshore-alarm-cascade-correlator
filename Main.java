@@ -27,9 +27,19 @@ public class Main {
     }
     public static void main(String[] args) {
         try {
-            require(args.length == 0 || (args.length == 1 && args[0].equals("--self-test")), "unsupported command arguments");
-            if (args.length == 1 && args[0].equals("--self-test")) { test(); System.out.println("tests passed"); }
-            else run();
+            if (Arrays.equals(args, new String[] {"--help"})) {
+                System.out.println("Usage: alarm-cascade [--demo [--fast] | --self-test | --help]");
+                System.out.println("With no flags, read time,tag,parent CSV from stdin.");
+            } else if (Arrays.equals(args, new String[] {"--demo"}) ||
+                       Arrays.equals(args, new String[] {"--demo", "--fast"})) {
+                demo(args.length == 2);
+            } else if (Arrays.equals(args, new String[] {"--self-test"})) {
+                test();
+                System.out.println("tests passed");
+            } else {
+                require(args.length == 0, "unsupported command arguments");
+                run();
+            }
         } catch (Exception e) { System.err.println(e.getMessage()); System.exit(2); }
     }
 
@@ -54,6 +64,40 @@ public class Main {
         require(clusters.size() == 2 && clusters.get(0).members.size() == 3, "cascade mismatch");
         require(correlate(List.of(new Alarm(0, "x", "unknown")), 5).size() == 1, "orphan dropped");
     }
+    static void demo(boolean fast) throws InterruptedException {
+        var scenario = List.of(
+            new Alarm(0.0, "BUS-B4.UNDERVOLT", "-"),
+            new Alarm(0.4, "VFD-P204.TRIP", "BUS-B4.UNDERVOLT"),
+            new Alarm(1.2, "P204.LOW-FLOW", "VFD-P204.TRIP"),
+            new Alarm(2.8, "HX-110.COOLING-LOW", "P204.LOW-FLOW"),
+            new Alarm(8.2, "PT-110.BAD-QUALITY", "-"),
+            new Alarm(8.8, "PI-110.INVALID", "PT-110.BAD-QUALITY")
+        );
+        boolean color = System.console() != null && System.getenv().getOrDefault("NO_COLOR", "").isEmpty();
+        String reset = color ? "\033[0m" : "";
+        System.out.printf("%sNorth Deck | Utilities alarm replay | SIMULATED%s%n",
+            color ? "\033[1;36m" : "", reset);
+        System.out.println("Sequence of events | Event time in seconds | Correlation window 5.0 s");
+        System.out.println();
+        System.out.println("   t (s)   TAG                       LIKELY ROOT               EVENT");
+        var received = new ArrayList<Alarm>();
+        for (Alarm alarm : scenario) {
+            received.add(alarm);
+            var cluster = correlate(received, 5).stream()
+                .filter(c -> c.members.contains(alarm)).findFirst().orElseThrow();
+            boolean root = cluster.root.equals(alarm);
+            String tone = color ? (root ? "\033[31m" : "\033[33m") : "";
+            System.out.printf(Locale.ROOT, "  %6.2f   %-24s  %-24s  %s%s%s%n",
+                alarm.time, alarm.tag, cluster.root.tag, tone, root ? "FIRST IN GROUP" : "CORRELATED", reset);
+            System.out.flush();
+            if (!fast) Thread.sleep(550);
+        }
+        System.out.println();
+        for (Cluster cluster : correlate(received, 5)) {
+            System.out.printf(Locale.ROOT, "%s | %d event(s)%n", cluster.root.tag, cluster.members.size());
+        }
+    }
+
     static void run() throws IOException {
         var alarms = new ArrayList<Alarm>(); for (var r : input(3)) alarms.add(new Alarm(numeric(r[0]), r[1], r[2]));
         for (var c : correlate(alarms, 5)) System.out.printf(Locale.ROOT, "root=%s,time=%.3f,count=%d,members=%s%n", c.root.tag, c.root.time, c.members.size(), c.members.stream().map(Alarm::tag).collect(Collectors.joining("|")));
